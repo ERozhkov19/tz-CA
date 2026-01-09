@@ -1,0 +1,75 @@
+Задание 2
+1) Пример REST API запроса при открытии экрана
+
+GET /api/v1/partner-stores?city_id=msk
+
+Назначение:
+Вернуть список магазинов-партнеров для отображения на экране выбора магазина.
+
+Примечания:
+Если доступность и “ближайшая доставка” зависят от адреса, вместо `city_id` используется `delivery_address_id` или координаты:
+GET /api/v1/partner-stores?delivery_address_id=123
+
+2) Пример ответа REST API (JSON) по макету
+
+HTTP 200 OK
+```json
+{
+  "items": [
+    {
+      "id": "metro",
+      "name": "METRO",
+      "logo_url": "https://cdn.petrushka.example/partners/metro/logo.png",
+      "delivery_info": {
+        "type": "today_time_window",
+        "title": "Ближайшая доставка",
+        "subtitle": "сегодня 21:00–23:00",
+        "date": "2026-01-09",
+        "time_from": "21:00",
+        "time_to": "23:00"
+      },
+      "external_url": "https://metro.example/landing?utm_source=petrushka&utm_medium=app"
+    },
+    {
+      "id": "auchan",
+      "name": "Ашан",
+      "logo_url": "https://cdn.petrushka.example/partners/auchan/logo.png",
+      "delivery_info": {
+        "type": "today_time_window",
+        "title": "Ближайшая доставка",
+        "subtitle": "сегодня 18:00–20:00",
+        "date": "2026-01-09",
+        "time_from": "18:00",
+        "time_to": "20:00"
+      },
+      "external_url": "https://auchan.example/landing?utm_source=petrushka&utm_medium=app"
+    },
+    {
+      "id": "vkusvill",
+      "name": "ВкусВилл",
+      "logo_url": "https://cdn.petrushka.example/partners/vkusvill/logo.png",
+      "delivery_info": {
+        "type": "minutes_range",
+        "title": "Быстрая доставка",
+        "subtitle": "от 20 до 60 минут",
+        "min_minutes": 20,
+        "max_minutes": 60
+      },
+      "external_url": "https://vkusvill.example/landing?utm_source=petrushka&utm_medium=app"
+    },
+    {
+      "id": "victoria",
+      "name": "ВИКТОРИЯ",
+      "logo_url": "https://cdn.petrushka.example/partners/victoria/logo.png",
+      "delivery_info": {
+        "type": "today_time_window",
+        "title": "Ближайшая доставка",
+        "subtitle": "сегодня 17:00–19:00",
+        "date": "2026-01-09",
+        "time_from": "17:00",
+        "time_to": "19:00"
+      },
+      "external_url": "https://victoria.example/landing?utm_source=petrushka&utm_medium=app"
+    }
+  ]
+}
