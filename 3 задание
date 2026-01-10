@@ -1,0 +1,70 @@
+Задание 3
+Нужно обеспечить отправку push-уведомлений в мобильное приложение:
+ триггерные (заказ, его отмена, бездействие в корзине)
+ маркетинговые рассылки
+ расширяемые типы уведомлений
+
+Компоненты
+1) Мобильное приложение
+2)API-шлюз (API-Gateway)
+3) Device Token Service
+4) Notification Service
+5) Preferences Service
+6) Template/Content Service
+7) RabbitMQ
+8) Cart Service, Order Service, Marketing Service
+9) FCM и APNs
+10) Analytics
+
+Цепочки действий
+
+1) Регистрация токена устройства
+  1. Приложение получает `push_token` от FCM/APNs (после разрешения пользователя)
+  2. Приложение отправляет токен на бекенд:
+   - POST /api/v1/devices/register
+3. Device Token Service сохраняет:
+   - user_id (если авторизован)
+   - device_id
+   - platform
+   - push_token
+   - is_enabled, updated_at
+4. При logout или отзыве разрешения токен помечается неактивным
+
+2) Триггерные уведомления
+  1. Доменные сервисы публикуют событие в Event Bus
+  2. Notification Service получает событие и:
+   - находит устройства пользователя по токенам
+   - проверяет Preferences (разрешение, тихие часы и т.д)
+   - формирует текст по Template Service
+   - отправляет в FCM или APNs
+  3. Результат отправки логируется (успех/ошибка).
+
+3) Маркетинговые рассылки
+  1. Marketing Service формирует кампанию 
+  2. Задание попадает в Notification Service
+  3. Notification Service планирует отправку и отправляет по токенам через FCM или APNs
+  4. Метрики и аудит фиксируются в Analytics
+
+Ошибки и надежность
+ - Временные ошибки провайдеров приводят к ретраям отправки
+ - Невалидный токен пометить как неактивный
+
+Блок-схема
+```mermaid
+flowchart LR
+  APP[Mobile App] в |POST /devices/register| API Gateway
+  API Gateway в DTS[Device Token Service]
+
+  CS[Cart Service] в |event| BUS[(Event Bus)]
+  OS[Order Service] в |event| BUS
+  MS[Marketing Service] в |campaign job| NS[Notification Service]
+
+  BUS --> NS
+  NS --> PS[Preferences Service]
+  NS --> TS[Template/Content Service]
+  NS --> LOG[(Logs/Analytics)]
+
+  NS --> FCM[FCM]
+  NS --> APNS[APNs]
+  FCM --> APP
+  APNS --> APP
